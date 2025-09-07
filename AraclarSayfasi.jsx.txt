@@ -1,0 +1,313 @@
+// src/AraclarSayfasi.jsx
+import React, { useEffect, useMemo, useState } from "react";
+
+/* ===================== LocalStorage yardımcıları ===================== */
+const STORAGE_KEY = "araclar";
+
+const normalizeDoc = (d) => {
+  if (d && typeof d === "object") {
+    return {
+      tarih: d.tarih || "",
+      resim: d.resim || null, // dataURL
+      degisti: !!d.degisti,
+    };
+  }
+  return { tarih: "", resim: null, degisti: false };
+};
+
+const migrateVehicle = (v) => ({
+  ...v,
+  sigorta: normalizeDoc(v.sigorta),
+  muayene: normalizeDoc(v.muayene),
+  ruhsat: normalizeDoc(v.ruhsat),
+});
+
+const loadAraclar = () => {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    const list = raw ? JSON.parse(raw) : [];
+    return Array.isArray(list) ? list.map(migrateVehicle) : [];
+  } catch {
+    return [];
+  }
+};
+
+const saveAraclar = (list) => {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+};
+
+/* ===================== Resim sıkıştırma yardımcıları ===================== */
+// Büyük görseller localStorage’ı şişirmesin diye 1600px’e kadar küçültüyoruz
+const fileToDataURL = (file) =>
+  new Promise((resolve, reject) => {
+    const fr = new FileReader();
+    fr.onload = () => resolve(fr.result);
+    fr.onerror = reject;
+    fr.readAsDataURL(file);
+  });
+
+const downscaleImage = (dataUrl, maxSize = 1600, quality = 0.8) =>
+  new Promise((resolve) => {
+    const img = new Image();
+    img.onload = () => {
+      const w = img.width;
+      const h = img.height;
+      const scale = Math.min(1, maxSize / Math.max(w, h));
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.round(w * scale);
+      canvas.height = Math.round(h * scale);
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      resolve(canvas.toDataURL("image/jpeg", quality));
+    };
+    img.src = dataUrl;
+  });
+
+const readAndCompress = async (file) => {
+  if (!file) return null;
+  if (!file.type.startsWith("image/")) {
+    alert("Lütfen bir resim dosyası seçin (jpg, png vb.)");
+    return null;
+  }
+  const dataUrl = await fileToDataURL(file);
+  return await downscaleImage(dataUrl, 1600, 0.8);
+};
+
+/* ===================== Küçük yardımcılar ===================== */
+const todayStr = () => new Date().toISOString().slice(0, 10); // YYYY-MM-DD
+const genId = () =>
+  (crypto?.randomUUID && crypto.randomUUID()) ||
+  `${Date.now()}_${Math.random().toString(16).slice(2)}`;
+
+/* ===================== Doküman alanı bileşeni ===================== */
+function DocField({ label, doc, onChange }) {
+  const handleDateChange = (e) => {
+    onChange({ ...doc, tarih: e.target.value });
+  };
+
+  const handleFile = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const dataUrl = await readAndCompress(file);
+    if (!dataUrl) return;
+    onChange({ ...doc, resim: dataUrl, degisti: true });
+  };
+
+  const handleMarkChanged = (e) => {
+    onChange({ ...doc, degisti: e.target.checked });
+  };
+
+  const handleRenewToday = () => {
+    onChange({ ...doc, tarih: todayStr(), degisti: true });
+  };
+
+  const handleClear = () => {
+    if (!window.confirm(`${label} görseli temizlensin mi?`)) return;
+    onChange({ ...doc, resim: null, degisti: false });
+  };
+
+  return (
+    <div style={{ border: "1px solid #eee", borderRadius: 12, padding: 12 }}>
+      <div style={{ display: "flex", gap: 12, alignItems: "center" }}>
+        <strong style={{ width: 90 }}>{label}</strong>
+        <input
+          type="date"
+          value={doc.tarih || ""}
+          onChange={handleDateChange}
+          style={{ padding: 6 }}
+        />
+        <button type="button" onClick={handleRenewToday} title="Bugün olarak işaretle">
+          Bugün Yap
+        </button>
+        <label style={{ marginLeft: "auto" }}>
+          Görsel Yükle
+          <input
+            type="file"
+            accept="image/*"
+            onChange={handleFile}
+            style={{ display: "block", marginTop: 6 }}
+          />
+        </label>
+      </div>
+
+      <div style={{ display: "flex", gap: 12, alignItems: "center", marginTop: 10 }}>
+        <label style={{ display: "flex", alignItems: "center", gap: 6 }}>
+          <input
+            type="checkbox"
+            checked={!!doc.degisti}
+            onChange={handleMarkChanged}
+          />
+          Değişti
+        </label>
+
+        {doc.resim ? (
+          <>
+            <img
+              src={doc.resim}
+              alt={`${label} önizleme`}
+              style={{ maxHeight: 80, objectFit: "cover", borderRadius: 8 }}
+            />
+            <button type="button" onClick={handleClear}>Görseli Temizle</button>
+          </>
+        ) : (
+          <span style={{ color: "#777" }}>Görsel yok</span>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/* ===================== Ana Sayfa: Ekle + Liste + Sil ===================== */
+export default function AraclarSayfasi() {
+  const [araclar, setAraclar] = useState(() => loadAraclar());
+
+  // form state (yeni araç ekleme)
+  const [plaka, setPlaka] = useState("");
+  const [sigortaDoc, setSigortaDoc] = useState(normalizeDoc());
+  const [muayeneDoc, setMuayeneDoc] = useState(normalizeDoc());
+  const [ruhsatDoc, setRuhsatDoc] = useState(normalizeDoc());
+
+  useEffect(() => {
+    saveAraclar(araclar);
+  }, [araclar]);
+
+  const toplam = useMemo(() => araclar.length, [araclar]);
+
+  // --- Ekle ---
+  const handleAdd = async (e) => {
+    e.preventDefault();
+    if (!plaka.trim()) {
+      alert("Plaka giriniz.");
+      return;
+    }
+    const yeni = {
+      id: genId(),
+      plaka: plaka.trim(),
+      sigorta: sigortaDoc,
+      muayene: muayeneDoc,
+      ruhsat: ruhsatDoc,
+    };
+    setAraclar((prev) => [yeni, ...prev]);
+    // formu sıfırla
+    setPlaka("");
+    setSigortaDoc(normalizeDoc());
+    setMuayeneDoc(normalizeDoc());
+    setRuhsatDoc(normalizeDoc());
+  };
+
+  // --- Sil (tek tek) ---
+  const handleDelete = (id) => {
+    if (!window.confirm("Bu aracı silmek istediğine emin misin?")) return;
+    setAraclar((prev) => prev.filter((a) => a.id !== id));
+  };
+
+  // --- Tümünü temizle ---
+  const handleClearAll = () => {
+    if (araclar.length === 0) return;
+    if (!window.confirm("TÜM araçlar kalıcı olarak silinsin mi?")) return;
+    setAraclar([]);
+  };
+
+  // --- Mevcut araçtaki doküman alanlarını güncelle ---
+  const updateDoc = (id, fieldName, nextDoc) => {
+    setAraclar((prev) =>
+      prev.map((a) => (a.id === id ? { ...a, [fieldName]: normalizeDoc(nextDoc) } : a))
+    );
+  };
+
+  return (
+    <div style={{ padding: 16, maxWidth: 900, margin: "0 auto" }}>
+      <h2 style={{ marginBottom: 12 }}>Araçlar ({toplam})</h2>
+
+      {/* ---------- Ekleme Formu ---------- */}
+      <form
+        onSubmit={handleAdd}
+        style={{
+          border: "1px solid #ddd",
+          borderRadius: 16,
+          padding: 16,
+          marginBottom: 20,
+          display: "grid",
+          gap: 12,
+        }}
+      >
+        <div style={{ display: "flex", gap: 12, alignItems: "center" }}>
+          <label style={{ width: 90 }}>Plaka</label>
+          <input
+            value={plaka}
+            onChange={(e) => setPlaka(e.target.value.toUpperCase())}
+            placeholder="34 ABC 123"
+            style={{ flex: 1, padding: 8 }}
+          />
+          <button type="submit" disabled={!plaka.trim()}>
+            Ekle
+          </button>
+        </div>
+
+        <DocField label="Sigorta" doc={sigortaDoc} onChange={setSigortaDoc} />
+        <DocField label="Muayene" doc={muayeneDoc} onChange={setMuayeneDoc} />
+        <DocField label="Ruhsat" doc={ruhsatDoc} onChange={setRuhsatDoc} />
+      </form>
+
+      {/* ---------- Toplu İşlemler ---------- */}
+      <div style={{ display: "flex", gap: 8, marginBottom: 12 }}>
+        <button onClick={handleClearAll} disabled={araclar.length === 0}>
+          Tümünü Temizle
+        </button>
+      </div>
+
+      {/* ---------- Liste ---------- */}
+      {araclar.length === 0 ? (
+        <p>Hiç araç yok.</p>
+      ) : (
+        <ul style={{ listStyle: "none", padding: 0, display: "grid", gap: 12 }}>
+          {araclar.map((a) => (
+            <li
+              key={a.id}
+              style={{
+                border: "1px solid #eee",
+                borderRadius: 16,
+                padding: 12,
+              }}
+            >
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: 8,
+                  marginBottom: 10,
+                }}
+              >
+                <strong style={{ fontSize: 18 }}>{a.plaka}</strong>
+                <button
+                  onClick={() => handleDelete(a.id)}
+                  style={{ marginLeft: "auto" }}
+                >
+                  Sil
+                </button>
+              </div>
+
+              <div style={{ display: "grid", gap: 10 }}>
+                <DocField
+                  label="Sigorta"
+                  doc={a.sigorta}
+                  onChange={(next) => updateDoc(a.id, "sigorta", next)}
+                />
+                <DocField
+                  label="Muayene"
+                  doc={a.muayene}
+                  onChange={(next) => updateDoc(a.id, "muayene", next)}
+                />
+                <DocField
+                  label="Ruhsat"
+                  doc={a.ruhsat}
+                  onChange={(next) => updateDoc(a.id, "ruhsat", next)}
+                />
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}

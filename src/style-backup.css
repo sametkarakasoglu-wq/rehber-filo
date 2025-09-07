@@ -1,0 +1,412 @@
+
+m/* ====== Layout ====== */
+:root {
+  --fg: #e5e7eb;
+  --fg-muted: #9ca3af;
+  --line: rgba(255,255,255,.14);
+  --line-soft: rgba(255,255,255,.10);
+  --card: rgba(255,255,255,.06);
+  --chip: rgba(255,255,255,.06);
+  --chip-line: rgba(255,255,255,.14);
+}
+
+* { box-sizing: border-box; }
+html, body, #root { height: 100%; }
+body { margin: 0; font: 14px system-ui,-apple-system,Segoe UI,Roboto; color: var(--fg); }
+
+.wrap { max-width: 1200px; margin: 0 auto; padding: 16px; }
+.row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.nowrap { white-space: nowrap; }
+
+/* ====== Cards / Surfaces ====== */
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px;
+}
+.glassbar {
+  background: rgba(255,255,255,.08);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+
+/* ====== Buttons ====== */
+.btn {
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  background: #ffffff0f;
+  color: var(--fg);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: transform .05s ease, background .15s ease, border-color .15s ease;
+  user-select: none;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  min-height: 44px;
+  min-width: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  z-index: 1;
+}
+
+/* Touch için ekstra güvenlik */
+.btn:active {
+  transform: scale(0.95);
+  background: #ffffff25;
+}
+
+/* Click sorunları için */
+.btn {
+  pointer-events: auto !important;
+  cursor: pointer !important;
+  position: relative !important;
+  z-index: 999 !important;
+  touch-action: manipulation !important;
+  -webkit-tap-highlight-color: transparent !important;
+}
+
+/* Tüm clickable elementler */
+button, .btn, [onclick], [role="button"] {
+  pointer-events: auto !important;
+  cursor: pointer !important;
+  user-select: none !important;
+  -webkit-user-select: none !important;
+  -moz-user-select: none !important;
+  -ms-user-select: none !important;
+  touch-action: manipulation !important;
+  -webkit-tap-highlight-color: transparent !important;
+}
+
+/* Overlay sorunları için */
+* {
+  pointer-events: auto !important;
+}
+
+/* Tab butonları için özel düzenleme */
+.btn {
+  pointer-events: auto !important;
+  cursor: pointer !important;
+  position: relative !important;
+  z-index: 9999 !important;
+  touch-action: manipulation !important;
+  -webkit-tap-highlight-color: transparent !important;
+}
+
+/* Tüm butonlar için */
+button {
+  pointer-events: auto !important;
+  cursor: pointer !important;
+  z-index: 9999 !important;
+}
+
+/* Ana uygulama için özel düzenleme */
+.wrap button {
+  pointer-events: auto !important;
+  cursor: pointer !important;
+  z-index: 9999 !important;
+  position: relative !important;
+}
+
+/* Tab butonları için özel */
+.row button {
+  pointer-events: auto !important;
+  cursor: pointer !important;
+  z-index: 9999 !important;
+  position: relative !important;
+}
+
+/* Tüm clickable elementler */
+.wrap * {
+  pointer-events: auto !important;
+}
+
+/* Ana uygulama için özel düzenleme */
+.wrap {
+  pointer-events: auto !important;
+}
+
+.wrap > * {
+  pointer-events: auto !important;
+}
+
+/* Basit buton düzenleme */
+button, .btn {
+  cursor: pointer !important;
+  touch-action: manipulation !important;
+  -webkit-tap-highlight-color: transparent !important;
+}
+
+/* Glassbar için */
+.glassbar {
+  pointer-events: auto !important;
+}
+
+.glassbar * {
+  pointer-events: auto !important;
+}
+
+/* Tıklanabilir alanları güçlendir */
+.btn:hover {
+  background: #ffffff25 !important;
+  transform: translateY(-2px) !important;
+}
+
+.btn:active {
+  transform: scale(0.95) !important;
+  background: #ffffff35 !important;
+}
+.btn:hover { transform: translateY(-1px); background: #ffffff18; }
+.btn:active { transform: translateY(0); }
+.btn.primary { background: #0f172a; color: #fff; border-color: transparent; }
+.btn.ok { background: #16a34a; color: #fff; border-color: transparent; }
+.btn.warn { background: #f59e0b; color: #111; border-color: transparent; }
+.btn.danger { background: #ef4444; color: #fff; border-color: transparent; }
+.btn.ghost { background: transparent; }
+.icon-btn { padding: 6px 8px; }
+.icon-row { display: inline-flex; gap: 6px; vertical-align: middle; }
+.row.mini { gap: 4px; align-items: center; }
+.row.mini .btn.icon-btn { padding: 4px 6px; min-width: auto; }
+.row.mini .pill { font-size: 11px; padding: 2px 6px; }
+
+/* ====== Inputs ====== */
+input, select {
+  background: #0b1220;
+  color: var(--fg);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 8px 10px;
+  outline: none;
+  min-height: 36px;
+}
+input::placeholder { color: var(--fg-muted); }
+input[type="date"] { min-width: 150px; }
+label.btn input[type="file"] { display: none; }
+
+/* ====== Tables ====== */
+table { width: 100%; border-collapse: collapse; }
+th, td {
+  padding: 10px 10px;
+  border-bottom: 1px solid var(--line-soft);
+  text-align: left;
+}
+thead th {
+  font-size: 12px;
+  letter-spacing: .2px;
+  color: var(--fg);
+  opacity: .9;
+}
+table.tight th, table.tight td { padding: 6px 8px; }
+tr.mini td { padding-top: 6px; padding-bottom: 6px; }
+tbody tr:hover { background: rgba(255,255,255,.04); }
+
+/* ====== Chips / Badges / Misc ====== */
+.legend { display: flex; gap: 8px; }
+.chip, .kpi {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 6px 10px;
+  border: 1px solid var(--chip-line);
+  background: var(--chip);
+  border-radius: 999px;
+  font-size: 12px;
+}
+.pill {
+  padding: 0 6px;
+  border-radius: 6px;
+  display: inline-block;
+  background: #e5e7eb; color: #111;
+}
+.dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+
+/* ====== Calendar Grid ====== */
+.grid-7 { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+.cell {
+  position: relative;
+  background: rgba(255,255,255,.05);
+  border: 1px solid var(--line-soft);
+  border-radius: 10px;
+  padding: 8px;
+  min-height: 68px;
+}
+.cell .evt { display: flex; align-items: center; gap: 6px; font-size: 12px; margin-bottom: 3px; }
+.tooltip {
+  display: none;
+  position: absolute;
+  left: 8px; bottom: 8px;
+  background: #111;
+  color: #fff;
+  padding: 6px 8px;
+  border-radius: 6px;
+  font-size: 12px;
+  z-index: 4;
+  box-shadow: 0 8px 24px rgba(0,0,0,.25);
+}
+.cell:hover .tooltip { display: block; }
+
+/* ====== Text utils ====== */
+.ell { max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ====== Scrollbar (WebKit) ====== */
+::-webkit-scrollbar { height: 10px; width: 10px; }
+::-webkit-scrollbar-thumb { background: rgba(255,255,255,.22); border-radius: 10px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,.35); }
+::-webkit-scrollbar-track { background: rgba(255,255,255,.06); border-radius: 10px; }
+
+/* ====== Responsive tweaks ====== */
+@media (max-width: 800px) {
+  .wrap { 
+    padding: 8px; 
+    max-width: 100vw;
+    overflow-x: hidden;
+  }
+  .ell { max-width: 140px; }
+  input, select { 
+    min-width: 120px; 
+    width: 100%;
+    max-width: 200px;
+  }
+  
+  /* Mobil için tablo düzenlemeleri */
+  table { 
+    font-size: 11px; 
+    width: 100%;
+    overflow-x: auto;
+    display: block;
+    white-space: nowrap;
+  }
+  .row.mini { gap: 2px; }
+  .btn.icon-btn { padding: 3px 5px; }
+  .pill { font-size: 10px; padding: 1px 4px; }
+  
+  /* Mobil için header düzenlemesi */
+  .row { 
+    flex-wrap: wrap; 
+    gap: 6px; 
+    justify-content: center;
+  }
+  .glassbar { 
+    font-size: 14px; 
+    padding: 8px 10px; 
+    text-align: center;
+  }
+  
+  /* Mobil için kart düzenlemeleri */
+  .card { 
+    padding: 8px; 
+    margin: 4px 0;
+  }
+  .legend { 
+    flex-wrap: wrap; 
+    gap: 4px; 
+    justify-content: center;
+  }
+  .chip { 
+    font-size: 11px; 
+    padding: 4px 8px; 
+    margin: 2px;
+  }
+}
+
+/* Mobil için özel düzenlemeler */
+@media (max-width: 600px) {
+  .wrap { 
+    padding: 4px; 
+    max-width: 100vw;
+    overflow-x: hidden;
+  }
+  
+  /* Tablo optimizasyonu */
+  table { 
+    font-size: 10px; 
+    width: 100%;
+    overflow-x: auto;
+    display: block;
+  }
+  th, td { 
+    padding: 8px 4px; 
+    min-width: 60px;
+  }
+  
+  /* Buton optimizasyonu */
+  .row.mini { gap: 1px; }
+  .btn.icon-btn { 
+    padding: 4px 6px; 
+    font-size: 12px; 
+    min-height: 40px; 
+    min-width: 40px; 
+  }
+  .pill { 
+    font-size: 9px; 
+    padding: 2px 4px; 
+  }
+  
+  /* Sekme düzenlemesi */
+  .row button { 
+    font-size: 12px; 
+    padding: 8px 12px; 
+    min-height: 44px; 
+    margin: 2px;
+  }
+  
+  /* Mobil touch iyileştirmeleri */
+  .btn { 
+    min-height: 44px; 
+    min-width: 44px; 
+    padding: 12px 16px;
+    font-size: 16px;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+    border-radius: 8px;
+  }
+  
+  /* Tüm clickable elementler için touch support */
+  button, .btn, [onclick], [role="button"] {
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+  
+  input, select { 
+    min-height: 44px; 
+    font-size: 16px;
+    padding: 12px 16px;
+    width: 100%;
+    max-width: 100%;
+  }
+  
+  /* Tablo satırları için touch alanı */
+  tr { min-height: 44px; }
+  td { padding: 12px 8px; }
+  
+  /* Header optimizasyonu */
+  .glassbar {
+    font-size: 12px;
+    padding: 6px 8px;
+    text-align: center;
+  }
+  
+  /* Kart optimizasyonu */
+  .card {
+    padding: 6px;
+    margin: 2px 0;
+  }
+  
+  /* Header mobil düzenlemesi */
+  .glassbar {
+    flex-direction: column;
+    text-align: center;
+    gap: 8px;
+    padding: 8px 12px;
+  }
+}
+
+/* ====== Print guard for app (not PDFs) ====== */
+@media print {
+  /* App sayfası yazdırılırsa fazla süsleri kapat */
+  .btn, .legend, .kpi, .glassbar { display: none !important; }
+  .wrap { padding: 0; }
+}

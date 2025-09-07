@@ -1,0 +1,398 @@
+/* ====== Layout ====== */
+:root {
+  --fg: #e5e7eb;
+  --fg-muted: #9ca3af;
+  --line: #ffffff24;
+  --line-soft: #ffffff1a;
+  --card: #ffffff0f;
+  --chip: #ffffff0f;
+  --chip-line: #ffffff24;
+}
+
+* { box-sizing: border-box; }
+html, body, #root { height: 100%; }
+body { margin: 0; font: 14px system-ui,-apple-system,Segoe UI,Roboto; color: var(--fg); }
+
+.wrap { max-width: 1200px; margin: 0 auto; padding: 16px; }
+.row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.nowrap { white-space: nowrap; }
+
+/* ====== Cards ====== */
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
+.glassbar { background: #ffffff14; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+
+/* ====== Buttons ====== */
+.btn { 
+  background: #ffffff0f; 
+  border: 1px solid var(--line); 
+  border-radius: 8px; 
+  color: var(--fg); 
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 8px 10px;
+  touch-action: manipulation;
+  transition: transform .05s ease, background .15s ease, border-color .15s ease;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  pointer-events: auto;
+  position: relative;
+  z-index: 10;
+}
+
+.btn:hover { background: #ffffff18; transform: translateY(-1px); }
+.btn:active { transform: translateY(0); }
+.btn.primary { background: #0f172a; border-color: transparent; color: #fff; }
+.btn.ok { background: #16a34a; border-color: transparent; color: #fff; }
+.btn.warn { background: #f59e0b; border-color: transparent; color: #111; }
+.btn.danger { background: #ef4444; border-color: transparent; color: #fff; }
+.btn.ghost { background: transparent; }
+.icon-btn { padding: 6px 8px; }
+.icon-row { display: inline-flex; gap: 6px; vertical-align: middle; }
+.row.mini { gap: 4px; align-items: center; }
+.row.mini .btn.icon-btn { padding: 4px 6px; min-width: auto; }
+.row.mini .pill { font-size: 11px; padding: 2px 6px; }
+
+/* ====== Inputs ====== */
+input, select { 
+  background: #0b1220; 
+  border: 1px solid var(--line); 
+  border-radius: 8px; 
+  color: var(--fg); 
+  min-height: 36px;
+  outline: none;
+  padding: 8px 10px;
+}
+input::placeholder { color: var(--fg-muted); }
+input[type="date"] { min-width: 150px; }
+label.btn input[type="file"] { display: none; }
+
+/* ====== Tables ====== */
+table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+th, td { 
+  padding: 10px; 
+  border-bottom: 1px solid var(--line-soft); 
+  text-align: left; 
+  vertical-align: top;
+  position: relative;
+}
+
+/* Tablo sütun genişlikleri - Araçlar tablosu */
+table th:nth-child(1), table td:nth-child(1) { width: 60px; } /* Durum */
+table th:nth-child(2), table td:nth-child(2) { width: 100px; } /* Plaka */
+table th:nth-child(3), table td:nth-child(3) { width: 120px; } /* Marka/Model */
+table th:nth-child(4), table td:nth-child(4) { width: 80px; } /* KM */
+table th:nth-child(5), table td:nth-child(5) { width: 140px; } /* Sigorta */
+table th:nth-child(6), table td:nth-child(6) { width: 140px; } /* Muayene */
+table th:nth-child(7), table td:nth-child(7) { width: 120px; } /* Ruhsat */
+table th:nth-child(8), table td:nth-child(8) { width: 200px; } /* İşlem */
+
+/* Kiralamalar tablosu için özel sütun genişlikleri */
+table.rentals-table th:nth-child(1), table.rentals-table td:nth-child(1) { width: 100px; } /* Plaka */
+table.rentals-table th:nth-child(2), table.rentals-table td:nth-child(2) { width: 120px; } /* Müşteri */
+table.rentals-table th:nth-child(3), table.rentals-table td:nth-child(3) { width: 100px; } /* Başlangıç */
+table.rentals-table th:nth-child(4), table.rentals-table td:nth-child(4) { width: 100px; } /* Bitiş */
+table.rentals-table th:nth-child(5), table.rentals-table td:nth-child(5) { width: 80px; } /* Periyot */
+table.rentals-table th:nth-child(6), table.rentals-table td:nth-child(6) { width: 100px; } /* Ücret */
+table.rentals-table th:nth-child(7), table.rentals-table td:nth-child(7) { width: 80px; } /* KM Fark */
+table.rentals-table th:nth-child(8), table.rentals-table td:nth-child(8) { width: 120px; } /* Fatura */
+table.rentals-table th:nth-child(9), table.rentals-table td:nth-child(9) { width: 120px; } /* Sözleşme */
+table.rentals-table th:nth-child(10), table.rentals-table td:nth-child(10) { width: 80px; } /* Özet PDF */
+table.rentals-table th:nth-child(11), table.rentals-table td:nth-child(11) { width: 140px; } /* İşlem */
+
+/* Marka/Model sütunu için text overflow */
+table td:nth-child(3) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 120px;
+}
+
+table td:nth-child(3):hover {
+  overflow: visible;
+  white-space: normal;
+  word-wrap: break-word;
+  position: relative;
+  z-index: 100;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 4px 8px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+}
+thead th { color: var(--fg); font-size: 12px; letter-spacing: .2px; opacity: .9; }
+table.tight th, table.tight td { padding: 6px 8px; }
+tr.mini td { padding-top: 6px; padding-bottom: 6px; }
+tbody tr:hover { background: #ffffff0a; }
+
+/* TABLO İÇİNDEKİ BUTONLAR İÇİN ÖZEL STİL */
+td .btn, td button {
+  display: inline-block;
+  margin: 1px 2px;
+  width: auto;
+  min-width: auto;
+  font-size: 11px;
+  padding: 3px 6px;
+  pointer-events: auto;
+  z-index: 20;
+  position: relative;
+}
+
+td .icon-row {
+  display: inline-flex;
+  gap: 2px;
+  align-items: center;
+  margin: 1px 2px;
+  flex-wrap: nowrap;
+}
+
+td .icon-row .btn {
+  margin: 0;
+  font-size: 11px;
+  padding: 3px 6px;
+  min-width: auto;
+  flex-shrink: 0;
+}
+
+/* Sigorta, muayene, ruhsat sütunları için özel düzenleme */
+td .row.mini {
+  display: flex;
+  gap: 2px;
+  align-items: center;
+  flex-wrap: nowrap;
+  white-space: nowrap;
+}
+
+td .row.mini .btn {
+  margin: 0;
+  font-size: 10px;
+  padding: 2px 4px;
+  min-width: auto;
+  flex-shrink: 0;
+}
+
+td .row.mini .pill {
+  margin: 0;
+  font-size: 10px;
+  padding: 1px 4px;
+  flex-shrink: 0;
+}
+
+/* ====== Chips ====== */
+.legend { display: flex; gap: 8px; }
+.chip, .kpi { 
+  background: var(--chip); 
+  border: 1px solid var(--chip-line); 
+  border-radius: 999px; 
+  display: inline-flex;
+  align-items: center;
+  font-size: 12px;
+  gap: 6px;
+  padding: 6px 10px;
+}
+.pill { background: #e5e7eb; border-radius: 6px; color: #111; padding: 0 6px; }
+.dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+
+/* ====== Calendar ====== */
+.grid-7 { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+.cell { 
+  background: #ffffff0d; 
+  border: 1px solid var(--line-soft); 
+  border-radius: 10px; 
+  min-height: 68px; 
+  padding: 8px; 
+  position: relative;
+}
+.cell .evt { display: flex; align-items: center; font-size: 12px; gap: 6px; margin-bottom: 3px; }
+.tooltip { 
+  background: #111; 
+  border-radius: 6px; 
+  bottom: 8px; 
+  box-shadow: 0 8px 24px #00000040; 
+  color: #fff; 
+  display: none; 
+  font-size: 12px; 
+  left: 8px; 
+  padding: 6px 8px; 
+  position: absolute; 
+  z-index: 4;
+}
+.cell:hover .tooltip { display: block; }
+
+/* ====== Utility ====== */
+.ell { max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ====== Scrollbar ====== */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: #ffffff38; border-radius: 10px; }
+::-webkit-scrollbar-thumb:hover { background: #ffffff59; }
+::-webkit-scrollbar-track { background: #ffffff0f; border-radius: 10px; }
+
+/* ====== Responsive ====== */
+@media (max-width: 800px) {
+  .wrap { max-width: 100vw; overflow-x: hidden; padding: 8px; }
+  .ell { max-width: 140px; }
+  input, select { max-width: 200px; min-width: 120px; width: 100%; }
+  table { display: block; font-size: 11px; overflow-x: auto; white-space: nowrap; width: 100%; }
+  .row.mini { gap: 2px; }
+  .btn.icon-btn { padding: 3px 5px; }
+  .pill { font-size: 10px; padding: 1px 4px; }
+  .row { flex-wrap: wrap; gap: 6px; justify-content: center; }
+  .glassbar { font-size: 14px; padding: 8px 10px; text-align: center; }
+  .card { margin: 4px 0; padding: 8px; }
+  .legend { flex-wrap: wrap; gap: 4px; justify-content: center; }
+  .chip { font-size: 11px; margin: 2px; padding: 4px 8px; }
+  
+  /* Mobil için tablo sütun genişlikleri - Araçlar tablosu */
+  table th:nth-child(1), table td:nth-child(1) { width: 40px; } /* Durum */
+  table th:nth-child(2), table td:nth-child(2) { width: 80px; } /* Plaka */
+  table th:nth-child(3), table td:nth-child(3) { width: 100px; } /* Marka/Model */
+  table th:nth-child(4), table td:nth-child(4) { width: 60px; } /* KM */
+  table th:nth-child(5), table td:nth-child(5) { width: 120px; } /* Sigorta */
+  table th:nth-child(6), table td:nth-child(6) { width: 120px; } /* Muayene */
+  table th:nth-child(7), table td:nth-child(7) { width: 100px; } /* Ruhsat */
+  table th:nth-child(8), table td:nth-child(8) { width: 160px; } /* İşlem */
+  
+  /* Mobil için Kiralamalar tablosu sütun genişlikleri */
+  table.rentals-table th:nth-child(1), table.rentals-table td:nth-child(1) { width: 70px; } /* Plaka */
+  table.rentals-table th:nth-child(2), table.rentals-table td:nth-child(2) { width: 90px; } /* Müşteri */
+  table.rentals-table th:nth-child(3), table.rentals-table td:nth-child(3) { width: 80px; } /* Başlangıç */
+  table.rentals-table th:nth-child(4), table.rentals-table td:nth-child(4) { width: 80px; } /* Bitiş */
+  table.rentals-table th:nth-child(5), table.rentals-table td:nth-child(5) { width: 60px; } /* Periyot */
+  table.rentals-table th:nth-child(6), table.rentals-table td:nth-child(6) { width: 80px; } /* Ücret */
+  table.rentals-table th:nth-child(7), table.rentals-table td:nth-child(7) { width: 60px; } /* KM Fark */
+  table.rentals-table th:nth-child(8), table.rentals-table td:nth-child(8) { width: 90px; } /* Fatura */
+  table.rentals-table th:nth-child(9), table.rentals-table td:nth-child(9) { width: 90px; } /* Sözleşme */
+  table.rentals-table th:nth-child(10), table.rentals-table td:nth-child(10) { width: 60px; } /* Özet PDF */
+  table.rentals-table th:nth-child(11), table.rentals-table td:nth-child(11) { width: 120px; } /* İşlem */
+  
+  /* Mobil için Marka/Model text overflow */
+  table td:nth-child(3) {
+    max-width: 100px !important;
+  }
+  
+  /* Bakım tablosu için Not sütunu text overflow */
+  table td:nth-child(4) {
+    max-width: 120px !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+  }
+  
+  /* Bakım tablosu için Not sütunu hover tooltip */
+  table td:nth-child(4):hover {
+    position: relative !important;
+  }
+  
+  table td:nth-child(4):hover::after {
+    content: attr(title) !important;
+    position: absolute !important;
+    bottom: 100% !important;
+    left: 0 !important;
+    background: rgba(0, 0, 0, 0.9) !important;
+    color: white !important;
+    padding: 8px 12px !important;
+    border-radius: 6px !important;
+    font-size: 12px !important;
+    white-space: normal !important;
+    max-width: 300px !important;
+    z-index: 1000 !important;
+    pointer-events: none !important;
+  }
+}
+
+@media (max-width: 600px) {
+  .wrap { max-width: 100vw; overflow-x: hidden; padding: 4px; }
+  table { display: block; font-size: 10px; overflow-x: auto; width: 100%; }
+  th, td { min-width: 60px; padding: 8px 4px; }
+  .row.mini { gap: 1px; }
+  .btn.icon-btn { font-size: 12px; min-height: 40px; min-width: 40px; padding: 4px 6px; }
+  .pill { font-size: 9px; padding: 2px 4px; }
+  .row button { font-size: 12px; margin: 2px; min-height: 44px; padding: 8px 12px; }
+  .btn { border-radius: 8px; font-size: 16px; min-height: 44px; min-width: 44px; padding: 12px 16px; }
+  .btn, [onclick], [role="button"], button { 
+    cursor: pointer; 
+    touch-action: manipulation; 
+    -webkit-tap-highlight-color: transparent; 
+  }
+  input, select { font-size: 16px; max-width: 100%; padding: 12px 16px; width: 100%; }
+  input, select, tr { min-height: 44px; }
+  td { padding: 12px 8px; }
+  .glassbar { font-size: 12px; padding: 6px 8px; }
+  .card { margin: 2px 0; padding: 6px; }
+  .glassbar { flex-direction: column; gap: 8px; padding: 8px 12px; text-align: center; }
+}
+
+/* ================= Modal Stilleri ================= */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  backdrop-filter: blur(4px);
+}
+
+.modal {
+  background: var(--card);
+  border-radius: 12px;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+  max-width: 90vw;
+  max-height: 90vh;
+  overflow: auto;
+  border: 1px solid var(--line);
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--line);
+  background: var(--chip);
+  border-top-left-radius: 12px;
+  border-top-right-radius: 12px;
+}
+
+.modal-header h3 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--fg);
+}
+
+.modal-body {
+  padding: 20px;
+}
+
+.modal-body textarea {
+  width: 100%;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  font-family: inherit;
+  font-size: 14px;
+  background: var(--card);
+  color: var(--fg);
+  resize: vertical;
+}
+
+.modal-body textarea:focus {
+  outline: none;
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+/* ====== Print ====== */
+@media print {
+  .btn, .glassbar, .kpi, .legend { display: none !important; }
+  .wrap { padding: 0; }
+}

@@ -1,0 +1,78 @@
+{
+  "name": "rehber-filo",
+  "version": "1.0.0",
+  "description": "REHBER OTOMOTIV Filo masaüstü uygulaması",
+  "private": true,
+  "homepage": "./",
+  "main": "build/electron/main.js",
+  "scripts": {
+    "start": "react-scripts start",
+    "start3001": "set PORT=3001 && react-scripts start",
+    "build": "react-scripts build",
+    "clean": "rimraf build dist",
+    "react-build": "rimraf build && react-scripts build && node scripts/copy-electron.js",
+    "dev": "cross-env BROWSER=none ELECTRON_START_URL=http://localhost:3000 react-scripts start",
+    "electron-dev": "cross-env ELECTRON_START_URL=http://localhost:3000 electron electron/main.js",
+    "desktop": "npm run react-build && electron build/electron/main.js",
+    "dist": "npm run react-build && electron-builder -w nsis --x64 --publish never"
+  },
+  "build": {
+    "appId": "com.rehber.filo",
+    "productName": "Rehber Filo",
+    "directories": {
+      "output": "dist",
+      "buildResources": "assets"
+    },
+    "files": [
+      "build/**/*",
+      "build/electron/**/*",
+      "package.json"
+    ],
+    "extraMetadata": {
+      "main": "build/electron/main.js"
+    },
+    "artifactName": "Rehber Filo Setup ${version}.exe",
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "assets/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "shortcutName": "Rehber Filo"
+    }
+  },
+  "devDependencies": {
+    "cross-env": "^7.0.3",
+    "electron": "^28.3.3",
+    "electron-builder": "^24.13.3",
+    "react-scripts": "5.0.1",
+    "rimraf": "^5.0.5"
+  },
+  "dependencies": {
+    "firebase": "^12.2.1",
+    "pdfjs-dist": "^4.6.82",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0"
+  },
+  "browserslist": {
+    "production": [
+      ">0.2%",
+      "not dead",
+      "not op_mini all"
+    ],
+    "development": [
+      "last 1 chrome version",
+      "last 1 firefox version",
+      "last 1 safari version"
+    ]
+  }
+}
